@@ -1,3 +1,17 @@
 node_modules/
 main.js
 .DS_Store
+
+# Claude Code setup is shared; machine-local state is not
+!/.claude/
+!/.mcp.json
+.claude/settings.local.json
+.claude/scheduled_tasks*
+.claude/agent-memory*/
+.claude/logs/
+.claude/plans/
+.claude/reports/
+.claude/tasks/
+.claude/worktrees/
+.claude/teams/*/trace.*
+.claude/**/__pycache__/
