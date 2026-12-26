@@ -1,0 +1,81 @@
+# Values of this review. An edit here changes no file: /brewcode:superreview-setup upgrade "<what changed>" does.
+@@ PROJECT_NAME
+brewpage-obsidian
+@@ ARBITER_AGENT
+general-purpose
+@@ SCOPE_AGENT
+task-tracker
+@@ TRACKER_LABEL
+.claude/features board (read-only)
+@@ SPEC_LOCATION
+.claude/features/tasks/*/spec*.md, .claude/features/tasks/*/design.md
+@@ PLAN_LOCATION
+.claude/features/**
+@@ POLICY_LOCATION
+AGENTS.md, CLAUDE.md, .claude/rules/**, .claude/convention/**
+@@ TEAM_NOTE
+installed vaults depend on the surfaces below and there is no CI
+@@ PATHSPEC
+'*.ts' '*.mjs' 'package.json' 'package-lock.json' 'tsconfig.json' 'manifest.json' 'versions.json' '.nvmrc'
+@@ BOARD_DIRS
+'.claude/features'
+@@ TASK_ID_RE
+(T|BUG|M|EPIC)-[A-Z0-9]+(-[A-Z0-9]+)*
+@@ FILE_GROUP_MAP
+| Group | Paths | Agent |
+|---|---|---|
+| plugin | `src/**` | DEGRADED -> Explore |
+| tests | `test/**` | DEGRADED -> Explore |
+| build and everything else | `*` | DEGRADED -> Explore |
+@@ RULE_POINTER_TABLE
+| File | What it decides |
+|---|---|
+| `AGENTS.md` | where to edit, publish semantics, version alignment, private data, checks to run |
+| `.claude/convention/project-architecture.md` | what `src/api.ts` may import, supported Obsidian API, release by hand |
+| `.claude/convention/reference-patterns.md` | which code to copy for requests, settings and the owner token |
+| `.claude/convention/testing-conventions.md` | form of a test, the fake API, what the type check leaves out |
+| `README.md` | what the plugin promises users about commands, settings and network use |
+@@ FOCUS_TABLE
+| Rank | Focus |
+|---|---|
+| 1 | correctness |
+| 2 | architecture and borders |
+| 3 | reuse |
+| 4 | pinned versions |
+| 5 | business requirements |
+@@ SHARED_SURFACES_TABLE
+| Surface | Paths | Who depends on it |
+|---|---|---|
+| saved settings (`data.json` shape) | `src/main.ts` | every installed vault: owner token and links to published pages |
+| requests to the BrewPage API | `src/api.ts` | the BrewPage service, and README "Network use" |
+| release metadata | `manifest.json`, `versions.json` | the Obsidian community plugin directory |
+| dependencies | `package.json`, `package-lock.json` | build and tests |
+@@ GATES
+gate build . node_modules npm run build
+gate test . test npm test
+@@ PROJECT_INVARIANTS_TABLE
+| Invariant | This project | Drift signal |
+|---|---|---|
+| planned scale | one vault, one note per command, no background requests (`README.md`) | `intent#scale`: queue, batch, cache or retry machinery around one request |
+| testing policy | `npm test` on synthetic fixtures (`AGENTS.md`) | `intent#tests`: real vault content or tokens, or a live call to the service |
+| dependency policy | no runtime dependencies, three exactly pinned dev dependencies (`package.json`) | `intent#deps`: a `dependencies` block, a range such as `^` |
+| file layout policy | plugin behavior in `src/main.ts`, API layer in `src/api.ts` (`AGENTS.md`) | `intent#files`: a third source file for a few lines |
+| architecture stance | the API layer gets its HTTP function as an argument (`src/api.ts`) | `intent#arch`: a runtime import from `obsidian` in `src/api.ts`, `requestUrl` outside `http` |
+@@ DRIFT_EXAMPLES_TABLE
+| Rule | Looks like here |
+|---|---|
+| `intent#policy` | the default namespace changes from `my` to `public`, so notes get listed |
+| `intent#scope` | a publish fix also changes what `prepareMarkdown` removes from a note |
+| `intent#deps` | an HTTP client package next to `requestUrl` |
+| `intent#artifacts` | `main.js`, a vault note or a plugin `data.json` in the commit |
+| `intent#skip` | the version changes in `manifest.json` but not in `versions.json` or `package.json` |
+| `intent#indirection` | a client class or factory around `publishMarkdown` |
+@@ EVIDENCE_COMMANDS_BASH
+```bash
+git diff --stat HEAD
+git log --oneline -10
+git status --short
+git diff --name-status --diff-filter=A HEAD
+git diff HEAD -- package.json manifest.json versions.json
+git ls-files 'test/*.test.ts' | wc -l
+```

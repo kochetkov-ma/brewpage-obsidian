@@ -1,0 +1,1 @@
+teams-setup two source files, one domain: an agent team has no work here
