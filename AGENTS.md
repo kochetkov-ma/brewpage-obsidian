@@ -1,3 +1,8 @@
+---
+last_updated: "2026-12-13"
+update_every: 10d
+---
+
 # BrewPage Publisher · Obsidian
 
 - Edit `src/main.ts` for plugin behavior and `src/api.ts` for the API layer. The [build](esbuild.config.mjs) generates `main.js`. For version changes keep [manifest](manifest.json), `versions.json` and package metadata aligned.
